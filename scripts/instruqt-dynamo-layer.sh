@@ -175,11 +175,13 @@ code=000
 for _ in $(seq 1 36); do code=$(ask sy-dynamo hi); [ "$code" = 200 ] && break; sleep 5; done
 if [ "$code" != 200 ]; then
   echo "   last answer: $(head -c 300 "$OUT" | tr '\n' ' ')"
-  kubectl -n $NS logs deploy/switchyard-router --tail=8 2>&1 | grep -i dynamo | sed 's/^/   router: /'
+  kubectl -n $NS logs deploy/switchyard-router --tail=8 2>&1 | grep -i dynamo | sed 's/^/   router: /' || true
   fail "sy-dynamo answered $code through Polaris"
 fi
-kubectl -n $NS logs deploy/switchyard-router --since=5m | grep -F '"pool bridge forwarded"' | grep -F '"pool":"dynamo"' | tail -1 | jq -c '.fields | {pick, endpoint, status}' \
-  | sed 's/^/   last dynamo request: /'
+# Report only. Every router pod, because one may be on its way out after the restart above; and never
+# fatal: common.sh turns errexit on, so a pod without the line would end the script here.
+{ kubectl -n $NS logs -l app=switchyard-router --since=5m --tail=-1 2>/dev/null | grep -F '"pool bridge forwarded"' | grep -F '"pool":"dynamo"' | tail -1 | jq -c '.fields | {pick, endpoint, status}' \
+  | sed 's/^/   last dynamo request: /'; } || true
 code=000
 for _ in $(seq 1 12); do code=$(ask auto "Find the root cause of this distributed deadlock between the queue consumer and the lock service." auto-dynamo); [ "$code" = 200 ] && break; sleep 5; done
 [ "$code" = 200 ] && ok "auto-dynamo answered 200: Switchyard chose, F5's picker named the Dynamo worker" \
