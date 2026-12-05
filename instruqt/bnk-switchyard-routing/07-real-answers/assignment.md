@@ -89,23 +89,28 @@ sy ask auto-real "A recursive scheduler costs T(n) = 2*T(n/2) + n with T(1) = 1.
 ```
 
 `x-selected-model` shows what Switchyard chose. Each of these requests cost two hosted calls:
-Nemotron's verdict, then the answer.
+Nemotron's verdict, then the answer. Open the **Switchyard live view** tab: each decision shows
+the judge's `p_solve`, its estimate that the small model gets the request right. Below the
+route's threshold (0.6) the request goes to `nv-large`.
 
 ## One workload, three ways
 
-`bench/real_tasks.py` holds 26 requests, 14 easy and 12 hard, each with one right answer. The
-bench sends all of them through the gateway three times: pinned to `nv-small`, pinned to
-`nv-large`, and as `auto` on route `auto-real`. Pinning a model per application is what a
-gateway without a model router does, so the two pinned runs stand for current routing.
+`bench/real_tasks.py` holds 26 requests, 14 easy and 12 hard, each with one right answer. Every
+request asks the model to work the problem out briefly and end with a line `ANSWER: <value>`;
+only that line is graded. The bench sends all 26 through the gateway three times: pinned to
+`nv-small`, pinned to `nv-large`, and as `auto` on route `auto-real`. Pinning a model per
+application is what a gateway without a model router does, so the two pinned runs stand for
+current routing.
 
 ```bash,run
 python3 $SY_ROOT/bench/real_bench.py --json /root/real.json
 ```
 
-It takes 10 to 15 minutes and is quiet for long stretches. The bench sends one request at a time,
-and the gateway still refuses these models for half a minute or so when they come quickly: the
-bench waits and sends a refused request again, and says how many it re-sent under the table. It
-uses about 105 of this lab's 1,500 hosted calls.
+It takes 10 to 20 minutes and is quiet for long stretches. The bench sends one request at a
+time, and the gateway still refuses these hosted models for half a minute or so now and then
+(connection reset). The bench waits, sends the request again, and says under the table how many
+it re-sent. It uses about 110 of this lab's 1,500 hosted calls. Keep the live view open while
+`auto` runs: that is Switchyard deciding, request by request.
 
 Read the table by column:
 
@@ -120,11 +125,50 @@ Read the table by column:
 
 The line under the table says how many hard and easy requests `auto` sent to the large model.
 An easy request sent to the large model is money spent for nothing. A hard one kept on the small
-model is where `auto` loses answers.
+model is where `auto` loses answers. If a line says answers were cut off at the output limit, the
+model ran out of tokens before its `ANSWER:` line, and those count as wrong.
 
-Twenty-six requests is a small sample. One answer is four points of quality, so read the table
-as a direction and not as a measurement. `sy threshold 0.8` and a second run show how the result
-moves with the judge's threshold (put it back with `sy threshold 0.6`).
+## Task by task
+
+The table is an average. This shows each hard task, and any request that failed, per run: the
+model that answered, right or wrong, why the answer ended (`stop`, or `length` when it was cut
+off), the output tokens, and the end of the answer:
+
+```bash,run
+jq -r '.[] | .model as $m | .per_task[] | select(.hard or .error) |
+  [$m, .id, (.served // "-"), (if .error then .error else (if .correct then "right" else "wrong" end) end),
+   (.finish // "-"), (.tokens_out // "-"), ((.detail // .tail // "")[0:70])] | @tsv' /root/real.json
+```
+
+Put it next to the live view. For each hard task Switchyard kept on `nv-small`, the live view
+has the judge's `p_solve` and the `nv-small` run says whether the small model got it right. A
+high `p_solve` on a task the small model got wrong is the judge's mistake, and that is the
+number to watch on any workload: Switchyard's choice is only as good as its judge.
+
+Three things to take from it:
+
+- **Cost.** The judge reads a classifier prompt of about 1,150 tokens for every request. With a
+  small model as cheap as this one, the judge's call can cost more than the small model's
+  answer. This bench is the worst case for that: 26 unrelated requests, each judged. An agent
+  conversation can be judged once and keep its model (route `auto-session`, lesson 5), and the
+  saving grows with the price gap between the two models.
+- **Policy stays with the gateway.** Switchyard chooses the model; the gateway still checks that
+  the key may use it, and refuses with 403 if not, whatever Switchyard chose.
+- **Sample size.** Twenty-six requests is small. One answer is four points of quality, so read
+  the table as a direction and not as a measurement. `sy threshold 0.8` and a second run show
+  how the result moves with the threshold (put it back with `sy threshold 0.6`).
+
+## What the lab adds up to
+
+Seven lessons, one request path. Switchyard chooses the model for each request, inside the
+gateway: no extra hop and no second proxy. The gateway keeps what it already owns: who may call,
+which models a key may use, token budgets, guardrails. F5's endpoint picker then chooses the
+replica, for an InferencePool or a Dynamo pool alike. Each layer decides one thing and the next
+one checks it.
+
+This bench is also how to try the same on real traffic. Replace the 26 tasks with requests from
+one application, keep the three runs, and compare answer quality, latency and cost per request
+before any routing changes in production.
 
 Click **Check** when `/root/real.json` holds the three runs.
 

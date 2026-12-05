@@ -36,6 +36,8 @@ PRICES = {"nv-small": (0.10, 0.40), "nv-large": (2.00, 8.00)}
 JUDGE_PROMPT_TOKENS = 1150  # the capability classifier's prompt, about this size per decision
 JUDGE_PRICE = 0.10          # the judge model's input price in the router config
 ROUTE = "auto-real"
+# room to work a hard task out: at 400 the small model was cut off before its answer on 6 of 12
+MAX_TOKENS = 1024
 
 
 def tier(served, ids):
@@ -49,7 +51,7 @@ def call(url, key, model, task, ids, timeout, retries=40):
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     if model == "auto":
         headers["x-switchyard-use-route"] = ROUTE
-    body = json.dumps({"model": model, "temperature": 0, "max_tokens": 400,
+    body = json.dumps({"model": model, "temperature": 0, "max_tokens": MAX_TOKENS,
                        "messages": [{"role": "user", "content": task["prompt"]}]}).encode()
     req = urllib.request.Request(f"{url}/v1/chat/completions", data=body, method="POST", headers=headers)
     # The gateway refuses these models for stretches of half a minute or so (connection reset within

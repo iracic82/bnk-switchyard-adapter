@@ -89,7 +89,7 @@ algorithm = \"task_classifier\"
 efficient = [\"nv-small\"]
 capable = [\"nv-large\"]
 judge = \"nemotron\"
-classifier = { base_threshold = 0.6, response_format_type = \"json_schema\", judge_deadline_ms = 8000 }
+classifier = { base_threshold = 0.6, response_format_type = \"json_schema\", judge_deadline_ms = 4000 }
 "
   kubectl -n $NS patch cm $CM --type merge -p "$(jq -n --arg v "$cfg" '{data:{"adapter.toml":$v}}')" >/dev/null \
     || fail "router config"

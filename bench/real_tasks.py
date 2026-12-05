@@ -14,7 +14,8 @@ lost answers, never to decide routing: Switchyard's judge sees the prompt and no
 import re
 import unicodedata
 
-SUFFIX = "\n\nFinish with one line in the form `ANSWER: <value>` and nothing after it."
+SUFFIX = ("\n\nWork it out briefly, in plain text, then finish with one line in the form "
+          "`ANSWER: <value>` and nothing after it.")
 
 EASY = [
     ("Extract the order number from: 'Hi, my order 88231 arrived damaged.'", "88231"),

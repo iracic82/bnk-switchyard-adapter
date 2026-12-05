@@ -7,8 +7,10 @@ if ! jq -e '[.[] | select(.requests > 0 and .errors < .requests / 2) | .model] a
   fail-message "No finished comparison in /root/real.json yet. Run bench/real_bench.py with --json /root/real.json and wait for the table. If most requests failed, this lab's hosted calls may be used up."
   exit 1
 fi
-if ! jq -e '.[] | select(.model == "auto") | .to_large > 0 and .to_large < 1' /root/real.json >/dev/null 2>&1; then
-  fail-message "Switchyard sent every request to the same model. Check 'sy threshold' (0.6 is the lab's setting) and run the bench again."
+# Nemotron may rightly keep every request on the small model. Every request on the large one means
+# the judge never answered: a failed judge call sends the request to the capable model.
+if ! jq -e '.[] | select(.model == "auto") | .to_large < 1' /root/real.json >/dev/null 2>&1; then
+  fail-message "Switchyard sent every request to nv-large, which is what happens when the judge does not answer. Check the router log for judge errors, then run the bench again."
   exit 1
 fi
 exit 0

@@ -230,6 +230,9 @@ models are hosted by NVIDIA and have no pods, so F5's picker has no part in it, 
 the hosted API's. Tabs: a Topology page that draws each live request along
 its path, the router's live view (model and pod per request), and the AI gateway console.
 
+`docs/nvidia-demo.md` is a 20-minute run sheet through the lab for a partner demo: what to run,
+what each part shows, and what can go wrong.
+
 ## Quick start (no cluster, no GPU)
 
 Needs Rust 1.99 (pinned in `rust-toolchain.toml`), Python 3 and, for images, Docker.
@@ -420,7 +423,7 @@ tests/e2e_local.py   end-to-end checks
 bench/               workload generator and benchmark runner
 observability/       Prometheus, Grafana, local compose
 instruqt/            the Instruqt track: lessons, sy helper, Topology page, setup
-docs/                feasibility report, troubleshooting, upstream assessment
+docs/                feasibility report, troubleshooting, upstream assessment, demo run sheet
 ```
 
 ## Versions
