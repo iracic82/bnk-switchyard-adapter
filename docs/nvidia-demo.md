@@ -122,7 +122,7 @@ compare runs only with the same prompt and limit.
 2. A joint pilot on one F5 internal workload, measured with this bench.
 3. The Switchyard 0.4 target restrictions as the joint feature: the gateway's policy says which
    models a request may use, Switchyard chooses among them. Our adapter already builds and
-   passes its tests on 0.4.0 (branch `feat/switchyard-0.4`).
+   passes its tests on 0.4.0 (image `bnk-switchyard-adapter:0.4.0`).
 4. The upstream items in `docs/UPSTREAM.md`, W3C trace context first.
 
 ## If something goes wrong
