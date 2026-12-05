@@ -428,5 +428,6 @@ docs/                feasibility report, troubleshooting, upstream assessment, d
 
 ## Versions
 
-Switchyard `NVIDIA-NeMo/Switchyard@993d9c5486bfd79f1edfaeda026672c4d9f5d537` (0.3.0,
-2026-11-04), BNK 2.4.2, GAIE v1.4.0, Gateway API v1.3.0 (validation), Rust 1.99.1.
+Switchyard 0.4.0 (`NVIDIA-NeMo/Switchyard@5386e20657a9a5e43bf6e4ba1895c1db5b68ea23`, 2026-11-23;
+images `0.4.0`, run in a lab on 2026-12-05; the lesson 7 results in `docs/nvidia-demo.md` were measured on
+0.3.0 images `0.3.7`), BNK 2.4.2, GAIE v1.4.0, Gateway API v1.3.0 (validation), Rust 1.99.1.
