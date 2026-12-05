@@ -13,7 +13,7 @@ so even a leaked signing key cannot spend more than that. The upstream body is r
 allowlist of fields, with n=1 and the output capped.
 
 Environment: UPSTREAM, MODELS (comma list), MAX_TOKENS_CAP, TABLE, NVIDIA_SECRET, SIGNING_SECRET,
-MAX_CALLS (1500), MAX_HOURS (9), DAILY_CAP (20000), MAX_BODY_BYTES (65536), and EXTRA_BODY: JSON merged
+MAX_CALLS (1500), MAX_HOURS (9), UPSTREAM_TIMEOUT (25 s, keep it under the function's timeout), DAILY_CAP (20000), MAX_BODY_BYTES (65536), and EXTRA_BODY: JSON merged
 into every upstream body, for the operator's settings only (the judge model's reasoning switch).
 """
 
@@ -121,7 +121,7 @@ def handler(event, _context):
                                  headers={"Authorization": "Bearer " + _secret("NVIDIA_SECRET"),
                                           "Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("UPSTREAM_TIMEOUT", "25"))) as r:
             return _reply(r.status, r.read().decode())
     except urllib.error.HTTPError as e:
         print(json.dumps({"sid": claims["sid"], "upstream_status": e.code}))
