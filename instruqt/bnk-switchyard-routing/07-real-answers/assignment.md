@@ -1,5 +1,6 @@
 ---
 slug: real-answers
+id: iv4miwyutx8w
 type: challenge
 title: 'Real answers: pinned models against Switchyard'
 teaser: One workload on real NVIDIA models, three ways of choosing the model. Compare
@@ -21,20 +22,24 @@ notes:
     picks the model per request instead: how many answers are right, what a request costs, and
     how long it takes.
 tabs:
-- title: Terminal
+- id: khqzziandkc5
+  title: Terminal
   type: terminal
   hostname: lab
-- title: Topology
+- id: lzv83mddkeyp
+  title: Topology
   type: service
   hostname: lab
   path: /topology
   port: 8092
-- title: Switchyard live view
+- id: sams8a9wt4aj
+  title: Switchyard live view
   type: service
   hostname: lab
   path: /live
   port: 8090
-- title: AI Gateway console
+- id: ecqnvy50nmio
+  title: AI Gateway console
   type: service
   hostname: lab
   port: 3000
