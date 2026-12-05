@@ -19,7 +19,7 @@ use switchyard_protocol::{
     Usage,
 };
 use switchyard_translation::{
-    LlmStreamError, WireFormat, decode_request, encode_aggregated_response, encode_stream,
+    LlmStreamError, WireFormat, decode_request, encode_stream,
 };
 use tracing::Instrument;
 
@@ -404,11 +404,7 @@ fn respond(
             let usage = agg.usage.clone();
             account(state, ctx, Some(&usage), "ok", None);
             drop(admission);
-            match encode_aggregated_response(
-                &agg,
-                WireFormat::OpenAiChat,
-                Some(&ctx.provider_model),
-            ) {
+            match encode_aggregated_response(&agg, &ctx.provider_model) {
                 Ok(body) => Json(body).into_response(),
                 Err(e) => error(
                     StatusCode::BAD_GATEWAY,
@@ -822,7 +818,7 @@ fn engine_error(state: &AppState, tenant: &str, route: &str, e: &EngineError) ->
 /// object, so clients see the inference server's own error.
 fn upstream_error(source: &LlmClientError) -> Response {
     match source {
-        LlmClientError::UpstreamHttp { status, body } => {
+        LlmClientError::UpstreamHttp { status, body, .. } => {
             let status = StatusCode::from_u16(status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
             match serde_json::from_str::<Value>(body) {
                 Ok(value) if value.get("error").is_some() => (status, Json(value)).into_response(),
@@ -853,4 +849,21 @@ fn upstream_error(source: &LlmClientError) -> Response {
             "upstream_error",
         ),
     }
+}
+
+/// Encodes a buffered answer as an OpenAI chat completion and stamps the model that served it.
+/// Switchyard 0.4 dropped its helper for this; the engine call is the same one it made.
+fn encode_aggregated_response(
+    agg: &switchyard_translation::AggLlmResponse,
+    served_model: &str,
+) -> switchyard_translation::Result<Value> {
+    static ENGINE: std::sync::LazyLock<switchyard_translation::TranslationEngine> =
+        std::sync::LazyLock::new(switchyard_translation::TranslationEngine::default);
+    let mut body = ENGINE
+        .encode_response(WireFormat::OpenAiChat, agg, &switchyard_translation::TranslationPolicy::default())?
+        .body;
+    if let Value::Object(object) = &mut body {
+        object.insert("model".to_string(), Value::String(served_model.to_string()));
+    }
+    Ok(body)
 }

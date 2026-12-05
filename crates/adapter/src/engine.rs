@@ -203,7 +203,7 @@ impl Engine {
                     _ => &outcome.request,
                 })
                 .clone();
-            prepare_request_for_target(&mut request.llm_request, target, None);
+            prepare_request_for_target(&mut request.llm_request, target);
             let span = tracing::info_span!(
                 "inference_call",
                 otel.kind = "client",
@@ -305,7 +305,7 @@ async fn serve_model(
 ) -> switchyard_libsy::Result<()> {
     let target = call.models[0].clone();
     let mut request = call.request.clone();
-    prepare_request_for_target(&mut request.llm_request, &target, None);
+    prepare_request_for_target(&mut request.llm_request, &target);
     call.respond(async move {
         let started = Instant::now();
         let result = async {
@@ -375,6 +375,7 @@ async fn buffer_stream(
                     return Err(LlmClientError::UpstreamHttp {
                         status: http::StatusCode::BAD_GATEWAY,
                         body: message.clone(),
+                        headers: Default::default(),
                     });
                 }
                 LlmResponseChunk::DecodeError { message } => {

@@ -10,10 +10,10 @@ rust-version = "1.96.1"
 
 [workspace.dependencies]
 # Switchyard is pinned to one upstream commit. Update all four together.
-switchyard-libsy = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "993d9c5486bfd79f1edfaeda026672c4d9f5d537" }
-switchyard-protocol = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "993d9c5486bfd79f1edfaeda026672c4d9f5d537" }
-switchyard-translation = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "993d9c5486bfd79f1edfaeda026672c4d9f5d537" }
-switchyard-llm-client = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "993d9c5486bfd79f1edfaeda026672c4d9f5d537" }
+switchyard-libsy = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "5386e20657a9a5e43bf6e4ba1895c1db5b68ea23" }
+switchyard-protocol = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "5386e20657a9a5e43bf6e4ba1895c1db5b68ea23" }
+switchyard-translation = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "5386e20657a9a5e43bf6e4ba1895c1db5b68ea23" }
+switchyard-llm-client = { git = "https://github.com/NVIDIA-NeMo/Switchyard", rev = "5386e20657a9a5e43bf6e4ba1895c1db5b68ea23" }
 
 anyhow = "1"
 async-stream = "0.3"
