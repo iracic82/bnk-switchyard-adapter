@@ -19,7 +19,7 @@ if [ -n "$AGENT" ]; then
   p=$(kubectl -n f5-bnk get secret f5-aigateway-admin -o jsonpath='{.data.password}' 2>/dev/null | base64 -d)
   [ -n "$u" ] && setvar AIGW_USER "$u"
   [ -n "$p" ] && setvar AIGW_PASSWORD "$p"
-  for k in eng pilot dynamo; do
+  for k in eng pilot dynamo real; do
     f="$SECRETS_DIR/aigw/switchyard-$k-key.key"
     [ -s "$f" ] && setvar "SY_$(echo "$k" | tr a-z A-Z)_KEY" "$(cat "$f")"
   done
@@ -30,7 +30,7 @@ else
   echo "   logins not stored for the assignments from here (only setup scripts can); sy logins prints them"
 fi
 
-# the sy helper (sy logins, auto-dynamo) at the version of this checkout
+# the sy helper (sy logins, auto-dynamo, auto-real) at the version of this checkout
 install -m 0755 "$HERE/sy" /usr/local/bin/sy
 
 # the Topology tab

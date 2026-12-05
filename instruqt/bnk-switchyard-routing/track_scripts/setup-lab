@@ -69,6 +69,10 @@ JUDGE_PROXY_SIGNING_KEY="${JUDGE_PROXY_SIGNING_KEY:-}" JUDGE_PROXY_URL="${JUDGE_
   bash "$SY_ROOT/scripts/instruqt-judge.sh" || echo "!! the Nemotron judge is not set up; the lab keeps its stand-in judge"
 unset JUDGE_PROXY_SIGNING_KEY
 
+step "real models for lesson 7: two NVIDIA models on NVIDIA's API, through the same proxy"
+REAL_SMALL_MODEL="${REAL_SMALL_MODEL:-}" REAL_LARGE_MODEL="${REAL_LARGE_MODEL:-}" \
+  bash "$SY_ROOT/scripts/instruqt-real-layer.sh" || echo "!! the real models are not set up; lesson 7 has nothing to run"
+
 step "a guardrail in TMM: the base lab's iRule and CalypsoAI scanner, ready to attach (lesson 3)"
 umask 077
 if [ -n "${AI_CALYPSO_API:-}" ]; then printf '%s' "$AI_CALYPSO_API" > "$SECRETS_DIR/calypso-api-key"; fi

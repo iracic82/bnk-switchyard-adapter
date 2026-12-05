@@ -193,6 +193,7 @@ gets 403).
 | A real judge on CPU (qwen2.5:1.5b in Ollama, 8 cores) | local | not viable: 7 to 35 s per decision, and verdicts Switchyard rejects as inconsistent |
 | NVIDIA Nemotron 3.5 Lightning as the judge, through the judge proxy | AWS proxy, Switchyard's own prompt and schema | verdicts valid, 1 to 2 s with reasoning off; with reasoning on it returns no verdict |
 | Judge proxy limits: forged or over-limit token, wrong path or model, oversized body, quota | AWS | 401, 404, 403, 413, 429 as designed |
+| Lesson 7: real models through Polaris, route `auto-real`, `bench/real_bench.py` | run in a lab: real answers from both models, through Polaris and Switchyard | works; the gateway refuses these models in waves (connection reset, about 30 s), cause not found yet; the bench sends refused requests again |
 | Single-Gateway header-match overlay | needs a BNK cluster | **not tested** |
 | GPU, TTFT and EPP numbers on real hardware | needs GPUs | **not tested** |
 
@@ -201,7 +202,7 @@ The hairpin path (pod to a BNK VIP and back into the cluster) has worked in an e
 
 ## Hands-on lab (Instruqt)
 
-`instruqt/bnk-switchyard-routing/` is a six-lesson Instruqt track on one VM: the base BNK lab
+`instruqt/bnk-switchyard-routing/` is a seven-lesson Instruqt track on one VM: the base BNK lab
 (fabric, kind, BNK 2.4.2 with the AI gateway), this router, three model pools and NVIDIA Dynamo.
 
 | Lesson | What the learner does |
@@ -212,6 +213,7 @@ The hairpin path (pod to a BNK VIP and back into the cluster) has worked in an e
 | 4 The cost of a decision | runs one agent workload as small only, large only and `auto`; compares cost per completed task |
 | 5 Tune the judge | moves the judge threshold (`sy threshold`), asks the real Nemotron judge, judges once per conversation (`auto-session`, `classify_trigger = "new_session"`), and sweeps the threshold through the gateway (`--sweep`) |
 | 6 A Dynamo pool | NVIDIA Dynamo as a third model; F5's picker reads Dynamo's KV events and names the worker |
+| 7 Real answers | two real NVIDIA models on NVIDIA's hosted API behind the same gateway; 26 requests with checkable answers, pinned to each model and with Switchyard choosing; answer quality, cost per request, latency |
 
 The judge is a stand-in by default (`mock-llm` with a graded `p_solve`). `sy judge nemotron`
 switches Switchyard to a real one: NVIDIA Nemotron 3.5 Lightning on NVIDIA's hosted API, with
@@ -222,8 +224,10 @@ limits. Benchmarks keep the stand-in, because the hosted API is rate-limited.
 
 Pools: the small model is `mock-llm`, the
 large model is llm-d's vLLM simulator, and the Dynamo pool is Dynamo's Mocker on nodes that report
-simulated H100s (run.ai's fake GPU operator). Every answer is simulated; every routing decision,
-pick, scope check and budget is real. Tabs: a Topology page that draws each live request along
+simulated H100s (run.ai's fake GPU operator). In lessons 1 to 6 every answer is simulated; every routing decision,
+pick, scope check and budget is real. Lesson 7's answers are real (`bench/real_bench.py`): its two
+models are hosted by NVIDIA and have no pods, so F5's picker has no part in it, and its latency is
+the hosted API's. Tabs: a Topology page that draws each live request along
 its path, the router's live view (model and pod per request), and the AI gateway console.
 
 ## Quick start (no cluster, no GPU)

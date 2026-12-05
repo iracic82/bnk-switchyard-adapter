@@ -24,9 +24,14 @@ description: |-
   6. **A Dynamo pool behind the same picker.** NVIDIA Dynamo as a third model: Switchyard
      picks it, F5's picker reads Dynamo's KV events on NATS and names the worker.
 
+  7. **Real answers.** Two NVIDIA models on NVIDIA's hosted API behind the same gateway. Run one
+     workload pinned to each model and with Switchyard choosing, and compare answer quality,
+     cost per request and latency.
+
   There are no GPUs: the large model pool runs llm-d's vLLM simulator, the small pool a
   mock that also plays the judge, and the Dynamo pool runs Dynamo's Mocker workers on nodes
-  with simulated H100s. All of them publish vLLM's metrics to the F5 picker. Every
+  with simulated H100s. All of them publish vLLM's metrics to the F5 picker. Lesson 7's two
+  models are real and hosted by NVIDIA. Every
   number the lab shows says whether it is simulated.
 icon: ""
 tags:

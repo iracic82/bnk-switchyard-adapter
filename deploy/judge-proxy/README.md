@@ -13,6 +13,10 @@ AWS Secrets Manager, per-lab call counts in DynamoDB.
 The lab's setup mints a token for its own sandbox with the Instruqt secret
 `JUDGE_PROXY_SIGNING_KEY` and forgets the key (`scripts/instruqt-judge.sh`).
 
+`MODELS` also lists the two answer models of the lab's lesson 7 (`REAL_SMALL_MODEL` and
+`REAL_LARGE_MODEL` in the track's `config.yml`). A model that is not listed is refused with 403, and
+that lab starts without the lesson's models. One run of the lesson's bench is about 105 calls.
+
 `EXTRA_BODY` is `{"chat_template_kwargs": {"enable_thinking": false}}`: Nemotron 3.5 Lightning is a
 reasoning model, and with reasoning on it spends its output budget thinking and returns no verdict.
 With it off, a verdict takes 1 to 2 s.

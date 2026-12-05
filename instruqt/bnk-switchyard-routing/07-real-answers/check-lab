@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -uo pipefail
+# A lab that started without the hosted models (no judge credential, or the proxy refused them) has
+# nothing to run in this lesson.
+[ -s /root/.bnk/aigw/real-models.json ] || exit 0
+if ! jq -e '[.[] | select(.requests > 0 and .errors < .requests / 2) | .model] as $done | (["nv-small", "nv-large", "auto"] - $done) | length == 0' /root/real.json >/dev/null 2>&1; then
+  fail-message "No finished comparison in /root/real.json yet. Run bench/real_bench.py with --json /root/real.json and wait for the table. If most requests failed, this lab's hosted calls may be used up."
+  exit 1
+fi
+if ! jq -e '.[] | select(.model == "auto") | .to_large > 0 and .to_large < 1' /root/real.json >/dev/null 2>&1; then
+  fail-message "Switchyard sent every request to the same model. Check 'sy threshold' (0.6 is the lab's setting) and run the bench again."
+  exit 1
+fi
+exit 0

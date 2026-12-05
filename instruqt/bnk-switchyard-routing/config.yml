@@ -30,6 +30,10 @@ virtualmachines:
     # The judge Switchyard can ask: NVIDIA Nemotron through the judge proxy (scripts/instruqt-judge.sh).
     JUDGE_MODEL: nvidia/nemotron-3.5-lightning-30b-a3b
     JUDGE_PROXY_URL: https://33x72uhff6vdxrquczlgvfcrt40yezmr.lambda-url.us-east-1.on.aws
+    # Lesson 7's real models, on the same hosted API and proxy (scripts/instruqt-real-layer.sh). Both
+    # must be in the proxy's MODELS list, or the lab starts without them.
+    REAL_SMALL_MODEL: nvidia/nemotron-3.5-bolt-e4b
+    REAL_LARGE_MODEL: nvidia/nemotron-3-ultra-550b-a55b
 secrets:
 # Team secrets on the f5 team, write only.
 - name: FAR_PULL_B64
