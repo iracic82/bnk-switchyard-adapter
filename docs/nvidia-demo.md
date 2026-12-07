@@ -85,7 +85,7 @@ How to present it:
 - The real test is the "F5 on F5" pilot: one internal application's traffic through the same
   three runs.
 
-## Results from two lab runs (5 December 2026)
+## Results from three lab runs (5 and 7 December 2026)
 
 26 requests, 14 easy and 12 hard, through the gateway. Small model `nvidia/nemotron-3.5-bolt-e4b`,
 large model `nvidia/nemotron-3-ultra-550b-a55b`, judge Nemotron 3.5 Lightning, threshold 0.6.
@@ -103,18 +103,38 @@ The run before it, on 0.3 (images `0.3.7`), had the same shape: 24, 25 and 24 of
 (one request in each of the last two timed out at NVIDIA's API), 0.00005, 0.00081 and 0.00020
 USD per request. At temperature 0 the hosted models still vary by an answer or so between runs.
 
+A third run on 7 December, in a lab started fresh from the track on 0.4.0, no failed requests:
+
+| Run | Right | Hard right | USD per request | p50 s | p95 s |
+|---|---|---|---|---|---|
+| small only | 25 of 26 | 11 of 12 | 0.00005 | 0.90 | 3.66 |
+| large only | 25 of 26 | 11 of 12 | 0.00112 | 3.24 | 10.03 |
+| Switchyard | 26 of 26 | 12 of 12 | 0.00016 | 2.40 | 4.89 |
+
+Two things to read correctly in it. Switchyard kept all 26 requests on the small model, so its
+26 of 26 is the small model answering again and getting the hard task it missed in its own run:
+variation between runs, not Switchyard doing better than the small model. And the large model's
+one miss (task h9) ran into the 1,024-token output limit before its answer line, so it was cut
+off rather than wrong. Neither changes the result: against pinning the large model, Switchyard
+cost 86 percent less and halved p95 latency for the same quality. The gateway refused 87
+attempts across the three runs (connection reset), and the bench sent each one again.
+
 What it says:
 
 - On this workload the small model is as good as the large one, and Switchyard saw that: it kept
   25 of 26 requests on the small model and matched the large model's quality.
-- Against pinning the large model, the usual safe choice, Switchyard cost about 80 percent less
-  per request and cut p95 latency by about 40 percent, for the same number of right answers.
+- Against pinning the large model, the usual safe choice, Switchyard cost 80 to 86 percent less
+  per request and cut p95 latency by 40 to 50 percent, for the same number of right answers.
 - Against pinning the small model, Switchyard cost four times as much for the same quality. The
   judge's call costs more than a small model's answer. That is the honest weak spot, and the
   reason to judge once per conversation, or to use a cheaper judge.
-- The judge escalated one request (score 0.06) that the small model also answers right. It has
-  not yet had to rescue a request the small model would get wrong, because this workload has
-  almost none. A workload where the small model fails more often is the real test.
+- The judge escalated one request (score 0.06) in the first 0.4.0 run and none in the third,
+  and the small model answers that one right anyway. It has not yet had to rescue a request the
+  small model would get wrong, because this workload has almost none. A workload where the small
+  model fails more often is the real test.
+- To show an escalation live, use `sy ask auto-real` with a hard question (part 4). In the third run
+  the same probability question went to `nv-large` when asked plainly, but stayed small inside
+  the bench, whose prompt adds the instruction to work it out and end with an answer line.
 
 An earlier run with a 400-token output limit cut the small model off before its answer on six
 hard tasks, and the large model, told to give only the answer line, guessed. Both are fixed;

@@ -106,11 +106,15 @@ current routing.
 python3 $SY_ROOT/bench/real_bench.py --json /root/real.json
 ```
 
-It takes 10 to 20 minutes and is quiet for long stretches. The bench sends one request at a
-time, and the gateway still refuses these hosted models for half a minute or so now and then
-(connection reset). The bench waits, sends the request again, and says under the table how many
-it re-sent. It uses about 110 of this lab's 1,500 hosted calls. Keep the live view open while
-`auto` runs: that is Switchyard deciding, request by request.
+It takes 10 to 20 minutes and prints almost nothing until the table. The bench sends one
+request at a time. The gateway refuses these hosted models in waves of half a minute or so
+(connection reset), often enough that a run re-sends 20 to 30 requests per model; the bench
+waits, sends each one again, and counts them under the table. It uses about 110 of this lab's
+1,500 hosted calls.
+
+The live view stays empty for the first two runs. A pinned request names its model, so the
+gateway sends it straight to the provider and Switchyard never sees it. When the bench reaches
+`auto`, a line appears for each request: that is Switchyard deciding, request by request.
 
 Read the table by column:
 
@@ -127,6 +131,10 @@ The line under the table says how many hard and easy requests `auto` sent to the
 An easy request sent to the large model is money spent for nothing. A hard one kept on the small
 model is where `auto` loses answers. If a line says answers were cut off at the output limit, the
 model ran out of tokens before its `ANSWER:` line, and those count as wrong.
+
+Nemotron may well keep all 26 on `nv-small`. Then the `auto` run is the small model answering a
+second time, and if it scores a point above or below the `nv-small` run, that is the hosted
+model varying between runs, not Switchyard.
 
 ## Task by task
 
@@ -160,8 +168,8 @@ Three things to take from it:
 
 ## What the lab adds up to
 
-Seven lessons, one request path. Switchyard chooses the model for each request, inside the
-gateway: no extra hop and no second proxy. The gateway keeps what it already owns: who may call,
+Seven lessons, one request path. Switchyard chooses the model for each request from the
+gateway's own routing hook, so there is no second proxy in front of the gateway. The gateway keeps what it already owns: who may call,
 which models a key may use, token budgets, guardrails. F5's endpoint picker then chooses the
 replica, for an InferencePool or a Dynamo pool alike. Each layer decides one thing and the next
 one checks it.
